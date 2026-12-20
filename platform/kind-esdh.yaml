@@ -1,0 +1,19 @@
+# kind cluster for ESDH Drift Lab
+# One node. HTTP is published on 127.0.0.1:8080 (Windows reserves port 80) and HTTPS on 127.0.0.1:443,
+# for the HAProxy ingress controller.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: esdh
+nodes:
+  - role: control-plane
+    labels:
+      ingress-ready: "true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        listenAddress: "127.0.0.1"
+        protocol: TCP

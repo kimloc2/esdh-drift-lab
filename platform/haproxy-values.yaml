@@ -1,0 +1,28 @@
+# HAProxy Kubernetes Ingress Controller for ESDH Drift Lab (kind, one node)
+controller:
+  # One controller pod on the node that has the ingress-ready label
+  kind: DaemonSet
+  daemonset:
+    # Listen directly on the node's ports 80 and 443.
+    # kind publishes them on Windows as 127.0.0.1:8080 and 127.0.0.1:443.
+    useHostPort: true
+    hostPorts:
+      http: 80
+      https: 443
+      stat: 1024
+  nodeSelector:
+    ingress-ready: "true"
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+  # The chart's own note: no Service is needed when a DaemonSet uses host ports
+  service:
+    enabled: false
+  publishService:
+    enabled: false
+  # Customers' Ingress objects select this controller with ingressClassName: haproxy
+  ingressClass: haproxy
+  ingressClassResource:
+    name: haproxy
+    default: false

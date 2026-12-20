@@ -1,0 +1,11 @@
+# Never commit secrets, keys, certificates or backups
+*.key
+*.pem
+*.p12
+*.pfx
+secrets/
+backups/
+*.dump
+*.sql.gz
+# Local test output
+*.log
