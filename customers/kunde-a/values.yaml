@@ -1,0 +1,31 @@
+# Alfresco Community settings for customer A
+# Address: https://kunde-a.localhost (plain HTTP: http://kunde-a.localhost:8080)
+global:
+  # The first URL is the main address of this customer's platform
+  known_urls:
+    - https://kunde-a.localhost
+    - http://kunde-a.localhost:8080
+  # Use the HAProxy ingress controller (the chart's default is nginx)
+  ingressClassName: haproxy
+alfresco-repository:
+  ingress:
+    hosts:
+      - host: kunde-a.localhost
+        paths:
+          - path: /
+            pathType: Prefix
+          - path: /api-explorer
+            pathType: Prefix
+          - path: /alfresco/s/prometheus
+            pathType: Prefix
+            serviceName: blocked-prometheus
+share:
+  ingress:
+    hosts:
+      - host: kunde-a.localhost
+        paths:
+          - path: /share
+            pathType: Prefix
+# Not used in this lab, and its image is in a registry that needs a login
+alfresco-control-center:
+  enabled: false
