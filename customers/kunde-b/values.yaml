@@ -1,0 +1,41 @@
+# Alfresco Community settings for customer kunde-b
+# Address: https://kunde-b.localhost
+# Shared settings: platform/alfresco-community-values.yaml
+
+global:
+  # The first URL is the main address of this customer's platform
+  known_urls:
+    - https://kunde-b.localhost
+    - http://kunde-b.localhost:8080
+
+alfresco-repository:
+  ingress:
+    hosts:
+      - host: kunde-b.localhost
+        paths:
+          - path: /
+            pathType: Prefix
+          - path: /api-explorer
+            pathType: Prefix
+          # Block public access to the metrics endpoint
+          - path: /alfresco/s/prometheus
+            pathType: Prefix
+            serviceName: blocked-prometheus
+    # TLS certificate from the lab CA, stored in the Kubernetes Secret kunde-b-tls
+    tls:
+      - secretName: kunde-b-tls
+        hosts:
+          - kunde-b.localhost
+
+share:
+  ingress:
+    hosts:
+      - host: kunde-b.localhost
+        paths:
+          - path: /share
+            pathType: Prefix
+    # Same certificate as the repository
+    tls:
+      - secretName: kunde-b-tls
+        hosts:
+          - kunde-b.localhost
