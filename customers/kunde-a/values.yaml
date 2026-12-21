@@ -1,12 +1,13 @@
 # Alfresco Community settings for customer A
-# Address: https://kunde-a.localhost (plain HTTP: http://kunde-a.localhost:8080)
+# Address: https://kunde-a.localhost
+# Shared settings: platform/alfresco-community-values.yaml
+
 global:
   # The first URL is the main address of this customer's platform
   known_urls:
     - https://kunde-a.localhost
     - http://kunde-a.localhost:8080
-  # Use the HAProxy ingress controller (the chart's default is nginx)
-  ingressClassName: haproxy
+
 alfresco-repository:
   ingress:
     hosts:
@@ -16,9 +17,16 @@ alfresco-repository:
             pathType: Prefix
           - path: /api-explorer
             pathType: Prefix
+          # Block public access to the metrics endpoint
           - path: /alfresco/s/prometheus
             pathType: Prefix
             serviceName: blocked-prometheus
+    # TLS certificate from the lab CA, stored in the Kubernetes Secret kunde-a-tls
+    tls:
+      - secretName: kunde-a-tls
+        hosts:
+          - kunde-a.localhost
+
 share:
   ingress:
     hosts:
@@ -26,6 +34,8 @@ share:
         paths:
           - path: /share
             pathType: Prefix
-# Not used in this lab, and its image is in a registry that needs a login
-alfresco-control-center:
-  enabled: false
+    # Same certificate as the repository
+    tls:
+      - secretName: kunde-a-tls
+        hosts:
+          - kunde-a.localhost

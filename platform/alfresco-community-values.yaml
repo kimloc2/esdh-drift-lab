@@ -1,0 +1,98 @@
+# Alfresco Community settings shared by all customers
+# Chart: alfresco-content-services 10.10.0 (app version 26.3.0)
+# Customer settings live in customers/<name>/values.yaml
+# Secrets live in secrets/<name>/ and are never committed to Git
+
+global:
+  # Use the HAProxy ingress controller (the chart's default is nginx)
+  ingressClassName: haproxy
+
+# Message broker between the repository and the search indexer
+activemq:
+  image:
+    repository: docker.io/alfresco/alfresco-activemq
+    tag: 6.2.9-jre17-rockylinux8
+
+# Enterprise-only or unused components are turned off
+alfresco-ai-transformer:
+  enabled: false
+alfresco-audit-storage:
+  enabled: false
+alfresco-connector-ms365:
+  enabled: false
+alfresco-connector-msteams:
+  enabled: false
+alfresco-control-center:
+  enabled: false
+alfresco-digital-workspace:
+  enabled: false
+alfresco-sync-service:
+  enabled: false
+postgresql-sync:
+  enabled: false
+
+# The content repository (the core of Alfresco)
+alfresco-repository:
+  autoscaling:
+    enabled: false
+  configuration:
+    search:
+      # Search runs on Elasticsearch, not Solr
+      flavor: elasticsearch
+      existingSecret:
+        keys:
+          solr-secret: SOLR_SECRET
+  image:
+    repository: alfresco/alfresco-content-repository-community
+    tag: 26.3.0
+  persistence:
+    accessModes:
+      - ReadWriteOnce
+  replicaCount: 1
+
+# Solr search is off; Elasticsearch with the community indexer is used instead
+alfresco-search:
+  enabled: false
+  searchServicesImage:
+    repository: alfresco/alfresco-search-services
+    tag: 2.0.21
+alfresco-search-community:
+  enabled: true
+  image:
+    tag: 5.10.0
+alfresco-search-enterprise:
+  enabled: false
+
+# Transform engines turn files into text and previews
+alfresco-transform-service:
+  enabled: true
+  filestore:
+    enabled: false
+  imagemagick:
+    image:
+      repository: alfresco/alfresco-imagemagick
+    replicaCount: 1
+  libreoffice:
+    image:
+      repository: alfresco/alfresco-libreoffice
+    replicaCount: 1
+  pdfrenderer:
+    image:
+      repository: alfresco/alfresco-pdf-renderer
+    replicaCount: 1
+  tika:
+    image:
+      repository: alfresco/alfresco-tika
+    replicaCount: 1
+  transformmisc:
+    image:
+      repository: alfresco/alfresco-transform-misc
+    replicaCount: 1
+  transformrouter:
+    enabled: false
+
+# The Share web interface
+share:
+  image:
+    repository: alfresco/alfresco-share
+    tag: 26.3.0
